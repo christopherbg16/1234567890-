@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 px-0">
+            <div class="card rounded-0 border-0" style="min-height: calc(100vh - 76px);">
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <a href="{{ url_for('user.dashboard') }}" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-home me-2"></i>Dashboard
+                        </a>
+                        <a href="{{ url_for('user.browse_rooms') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-search me-2"></i>Browse Rooms
+                        </a>
+                        <a href="{{ url_for('user.my_reservations') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-calendar-check me-2"></i>My Bookings
+                        </a>
+                        <a href="{{ url_for('user.profile') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user me-2"></i>Profile
+                        </a>
+                    </div>
+
+                    <!-- User Info -->
+                    <div class="p-3 mt-4">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                {% if current_user.profile_image %}
+                                    <img src="data:image/jpeg;base64,{{ current_user.profile_image|b64encode }}"
+                                         class="rounded-circle" style="width: 80px; height: 80px; object-fit: cover;">
+                                {% else %}
+                                    <div class="display-4">👤</div>
+                                {% endif %}
+                            </div>
+                            <h5 class="mb-1">{{ current_user.username }}</h5>
+                            <p class="text-muted mb-0">Guest</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="p-4">
+                <h2 class="mb-4">
+                    <i class="fas fa-home me-2"></i>Welcome, {{ current_user.username }}!
+                </h2>
+
+                <!-- Stats -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-value">{{ total_bookings }}</div>
+                            <div class="stat-label">Total Bookings</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="stat-value">{{ upcoming|length }}</div>
+                            <div class="stat-label">Upcoming Stays</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Bookings -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i>Upcoming Bookings
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if upcoming %}
+                            <div class="list-group list-group-flush">
+                                {% for booking in upcoming %}
+                                    <div class="list-group-item bg-transparent">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h6 class="mb-1">Room #{{ booking.room.number }}</h6>
+                                                <small class="text-muted">
+                                                    {{ booking.start_date }} to {{ booking.end_date() }}
+                                                    ({{ booking.nights }} nights)
+                                                </small>
+                                            </div>
+                                            <span class="badge bg-success">Confirmed</span>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-center text-muted my-4">
+                                <i class="fas fa-calendar-times me-2"></i>No upcoming bookings
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Past Bookings -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history me-2"></i>Past Bookings
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if past %}
+                            <div class="list-group list-group-flush">
+                                {% for booking in past %}
+                                    <div class="list-group-item bg-transparent">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h6 class="mb-1">Room #{{ booking.room.number }}</h6>
+                                                <small class="text-muted">
+                                                    {{ booking.start_date }} to {{ booking.end_date() }}
+                                                </small>
+                                            </div>
+                                            <span class="badge bg-secondary">Completed</span>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-center text-muted my-4">
+                                <i class="fas fa-history me-2"></i>No past bookings
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

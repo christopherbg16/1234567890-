@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Accounts - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 px-0">
+            <div class="card rounded-0 border-0" style="min-height: calc(100vh - 76px);">
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <a href="{{ url_for('admin.dashboard') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="{{ url_for('admin.accounts') }}" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-users me-2"></i>Accounts
+                        </a>
+                        <a href="{{ url_for('admin.rooms') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-door-open me-2"></i>Rooms
+                        </a>
+                        <a href="{{ url_for('admin.reservations') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-calendar-alt me-2"></i>Reservations
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="p-4">
+                <h2 class="mb-4">
+                    <i class="fas fa-users me-2"></i>User Accounts
+                </h2>
+
+                <div class="row">
+                    <!-- Create Account Form -->
+                    <div class="col-lg-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Create New Account</h5>
+                            </div>
+                            <div class="card-body">
+                                <form action="{{ url_for('admin.create_account') }}" method="POST">
+                                    <div class="mb-3">
+                                        <label for="username" class="form-label">Username</label>
+                                        <input type="text" class="form-control" id="username" name="username" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="password" class="form-label">Password</label>
+                                        <input type="password" class="form-control" id="password" name="password" required>
+                                        <small class="text-muted">Minimum 6 characters</small>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="role" class="form-label">Account Type</label>
+                                        <select class="form-select" id="role" name="role">
+                                            <option value="user">User</option>
+                                            <option value="admin">Admin</option>
+                                        </select>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-user-plus me-2"></i>Create Account
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Users List -->
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">All Accounts</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Username</th>
+                                                <th>Role</th>
+                                                <th>Created</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for user in users %}
+                                            <tr>
+                                                <td>{{ user.id }}</td>
+                                                <td>
+                                                    {{ user.username }}
+                                                    {% if user.id == current_user.id %}
+                                                        <span class="badge bg-primary ms-2">You</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if user.role == 'admin' %}
+                                                        <span class="badge bg-warning text-dark">Admin</span>
+                                                    {% else %}
+                                                        <span class="badge bg-secondary">User</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else 'N/A' }}</td>
+                                                <td>
+                                                    {% if user.id != current_user.id %}
+                                                        <form action="{{ url_for('admin.delete_account', user_id=user.id) }}"
+                                                              method="POST" class="d-inline"
+                                                              onsubmit="return confirm('Are you sure you want to delete user {{ user.username }}?')">
+                                                            <button type="submit" class="btn btn-danger btn-sm">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    {% else %}
+                                                        <button class="btn btn-secondary btn-sm" disabled>
+                                                            <i class="fas fa-ban"></i>
+                                                        </button>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

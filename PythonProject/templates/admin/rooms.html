@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Rooms - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 px-0">
+            <div class="card rounded-0 border-0" style="min-height: calc(100vh - 76px);">
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <a href="{{ url_for('admin.dashboard') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="{{ url_for('admin.accounts') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-users me-2"></i>Accounts
+                        </a>
+                        <a href="{{ url_for('admin.rooms') }}" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-door-open me-2"></i>Rooms
+                        </a>
+                        <a href="{{ url_for('admin.reservations') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-calendar-alt me-2"></i>Reservations
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="p-4">
+                <h2 class="mb-4">
+                    <i class="fas fa-door-open me-2"></i>Room Management
+                </h2>
+
+                <div class="row">
+                    <!-- Add Room Form -->
+                    <div class="col-lg-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Add New Room</h5>
+                            </div>
+                            <div class="card-body">
+                                <form action="{{ url_for('admin.add_room') }}" method="POST">
+                                    <div class="mb-3">
+                                        <label for="number" class="form-label">Room Number</label>
+                                        <input type="number" class="form-control" id="number" name="number" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="price" class="form-label">Price per Night (€)</label>
+                                        <input type="number" step="0.01" class="form-control" id="price" name="price" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="type" class="form-label">Room Type</label>
+                                        <select class="form-select" id="type" name="type" onchange="toggleRoomFields()">
+                                            <option value="Standard">Standard</option>
+                                            <option value="Luxury">Luxury</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3" id="bedsField">
+                                        <label for="beds" class="form-label">Number of Beds</label>
+                                        <input type="number" class="form-control" id="beds" name="beds" value="1">
+                                    </div>
+
+                                    <div class="mb-3" id="jacuzziField" style="display: none;">
+                                        <label for="jacuzzi" class="form-label">Jacuzzi</label>
+                                        <select class="form-select" id="jacuzzi" name="jacuzzi">
+                                            <option value="n">No</option>
+                                            <option value="y">Yes</option>
+                                        </select>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-plus-circle me-2"></i>Add Room
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rooms List -->
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">All Rooms</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Room #</th>
+                                                <th>Type</th>
+                                                <th>Price</th>
+                                                <th>Features</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for room in rooms %}
+                                            <tr>
+                                                <td>{{ room.id }}</td>
+                                                <td><strong>#{{ room.number }}</strong></td>
+                                                <td>
+                                                    {% if room.type == 'Luxury' %}
+                                                        <span class="badge bg-warning text-dark">Luxury</span>
+                                                    {% else %}
+                                                        <span class="badge bg-info">Standard</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ room.price }} €</td>
+                                                <td>
+                                                    {% if room.type == 'Standard' %}
+                                                        <i class="fas fa-bed me-1"></i>{{ room.beds }} beds
+                                                    {% else %}
+                                                        <i class="fas fa-hot-tub me-1"></i>
+                                                        Jacuzzi: {{ 'Yes' if room.jacuzzi else 'No' }}
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if room.reservations %}
+                                                        <span class="badge bg-warning">Booked</span>
+                                                    {% else %}
+                                                        <span class="badge bg-success">Available</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <form action="{{ url_for('admin.delete_room', room_id=room.id) }}"
+                                                          method="POST" class="d-inline"
+                                                          onsubmit="return confirm('Are you sure you want to delete Room #{{ room.number }}?')">
+                                                        <button type="submit" class="btn btn-danger btn-sm"
+                                                                {% if room.reservations %}disabled{% endif %}>
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleRoomFields() {
+    const type = document.getElementById('type').value;
+    const bedsField = document.getElementById('bedsField');
+    const jacuzziField = document.getElementById('jacuzziField');
+
+    if (type === 'Standard') {
+        bedsField.style.display = 'block';
+        jacuzziField.style.display = 'none';
+    } else {
+        bedsField.style.display = 'none';
+        jacuzziField.style.display = 'block';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <!-- Floating particles for effect -->
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6 col-xl-5">
+                <div class="auth-card card glass-effect">
+                    <div class="card-header">
+                        <div class="auth-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <h1 class="auth-title">Join Us</h1>
+                        <p class="auth-subtitle">Start your luxury experience</p>
+                    </div>
+
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm">
+                            {{ form.hidden_tag() }}
+
+                            <div class="mb-4">
+                                <label for="username" class="form-label">
+                                    <i class="fas fa-user me-2"></i>Username
+                                </label>
+                                <div class="input-icon-wrapper">
+                                    <i class="fas fa-user input-icon"></i>
+                                    {{ form.username(class="form-control", placeholder="Choose a username", id="username") }}
+                                </div>
+                                {% if form.username.errors %}
+                                    {% for error in form.username.errors %}
+                                        <div class="text-danger mt-2">
+                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                                <small class="text-muted mt-1 d-block">
+                                    <i class="fas fa-info-circle me-1"></i>Minimum 3 characters
+                                </small>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="password" class="form-label">
+                                    <i class="fas fa-lock me-2"></i>Password
+                                </label>
+                                <div class="input-icon-wrapper">
+                                    <i class="fas fa-lock input-icon"></i>
+                                    {{ form.password(class="form-control", placeholder="Choose a password", id="password") }}
+                                </div>
+                                {% if form.password.errors %}
+                                    {% for error in form.password.errors %}
+                                        <div class="text-danger mt-2">
+                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                                <small class="text-muted mt-1 d-block">
+                                    <i class="fas fa-info-circle me-1"></i>Minimum 6 characters
+                                </small>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="confirm_password" class="form-label">
+                                    <i class="fas fa-lock me-2"></i>Confirm Password
+                                </label>
+                                <div class="input-icon-wrapper">
+                                    <i class="fas fa-lock input-icon"></i>
+                                    {{ form.confirm_password(class="form-control", placeholder="Confirm your password", id="confirm_password") }}
+                                </div>
+                                {% if form.confirm_password.errors %}
+                                    {% for error in form.confirm_password.errors %}
+                                        <div class="text-danger mt-2">
+                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+
+                            <div class="d-grid gap-3">
+                                <button type="submit" class="btn btn-success btn-lg" id="registerBtn">
+                                    <i class="fas fa-user-plus me-2"></i>Create Account
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card-footer">
+                        <p class="mb-2">Already have an account?</p>
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login Here
+                        </a>
+                        <small class="text-muted d-block mt-3">
+                            <i class="fas fa-star me-1"></i>
+                            Join our exclusive community today!
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Password strength indicator
+document.getElementById('password').addEventListener('input', function(e) {
+    const password = e.target.value;
+    const strengthIndicator = document.createElement('div');
+    strengthIndicator.className = 'password-strength mt-2';
+
+    let strength = 0;
+    if (password.length >= 6) strength += 25;
+    if (password.match(/[a-z]+/)) strength += 25;
+    if (password.match(/[A-Z]+/)) strength += 25;
+    if (password.match(/[0-9]+/)) strength += 25;
+
+    // Remove old indicator
+    const oldIndicator = document.querySelector('.password-strength');
+    if (oldIndicator) oldIndicator.remove();
+
+    // Create new indicator
+    const indicator = document.createElement('div');
+    indicator.className = 'password-strength';
+    indicator.innerHTML = `
+        <div class="progress" style="height: 5px;">
+            <div class="progress-bar ${strength < 50 ? 'bg-danger' : strength < 75 ? 'bg-warning' : 'bg-success'}"
+                 role="progressbar" style="width: ${strength}%"></div>
+        </div>
+        <small class="text-muted mt-1">Password strength: ${strength}%</small>
+    `;
+
+    e.target.parentNode.appendChild(indicator);
+});
+
+// Create floating particles
+function createParticles() {
+    const particlesContainer = document.getElementById('particles');
+    const particleCount = 50;
+
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('span');
+        particle.className = 'particle';
+
+        // Random size between 2px and 8px
+        const size = Math.random() * 6 + 2;
+        particle.style.width = size + 'px';
+        particle.style.height = size + 'px';
+
+        // Random position
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+
+        // Random animation delay
+        particle.style.animationDelay = Math.random() * 15 + 's';
+
+        // Random opacity
+        particle.style.opacity = Math.random() * 0.5 + 0.2;
+
+        particlesContainer.appendChild(particle);
+    }
+}
+
+// Add loading state to form
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    const btn = document.getElementById('registerBtn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating account...';
+    btn.classList.add('btn-loading');
+    btn.disabled = true;
+});
+
+// Create particles on page load
+window.addEventListener('load', createParticles);
+</script>
+{% endblock %}

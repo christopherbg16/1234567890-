@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}My Reservations - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 px-0">
+            <div class="card rounded-0 border-0" style="min-height: calc(100vh - 76px);">
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <a href="{{ url_for('user.dashboard') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-home me-2"></i>Dashboard
+                        </a>
+                        <a href="{{ url_for('user.browse_rooms') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-search me-2"></i>Browse Rooms
+                        </a>
+                        <a href="{{ url_for('user.my_reservations') }}" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-calendar-check me-2"></i>My Bookings
+                        </a>
+                        <a href="{{ url_for('user.profile') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user me-2"></i>Profile
+                        </a>
+                    </div>
+
+                    <!-- User Info -->
+                    <div class="p-3 mt-4">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                {% if current_user.profile_image %}
+                                    <img src="data:image/jpeg;base64,{{ current_user.profile_image|b64encode }}"
+                                         class="rounded-circle" style="width: 80px; height: 80px; object-fit: cover;">
+                                {% else %}
+                                    <div class="display-4">👤</div>
+                                {% endif %}
+                            </div>
+                            <h5 class="mb-1">{{ current_user.username }}</h5>
+                            <p class="text-muted mb-0">Guest</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="p-4">
+                <h2 class="mb-4">
+                    <i class="fas fa-calendar-check me-2"></i>My Reservations
+                </h2>
+
+                <!-- Upcoming Reservations -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar-alt me-2 text-success"></i>Upcoming Stays
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if upcoming %}
+                            <div class="row">
+                                {% for reservation in upcoming %}
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card bg-darker">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                                    <h5 class="card-title mb-0">
+                                                        Room #{{ reservation.room.number }}
+                                                    </h5>
+                                                    <span class="badge bg-success">Confirmed</span>
+                                                </div>
+
+                                                <div class="mb-2">
+                                                    <i class="fas fa-calendar-day me-2 text-primary"></i>
+                                                    <strong>Check-in:</strong> {{ reservation.start_date }}
+                                                </div>
+                                                <div class="mb-2">
+                                                    <i class="fas fa-calendar-check me-2 text-primary"></i>
+                                                    <strong>Check-out:</strong> {{ reservation.end_date() }}
+                                                </div>
+                                                <div class="mb-2">
+                                                    <i class="fas fa-moon me-2 text-primary"></i>
+                                                    <strong>Nights:</strong> {{ reservation.nights }}
+                                                </div>
+                                                <div class="mb-3">
+                                                    <i class="fas fa-tag me-2 text-primary"></i>
+                                                    <strong>Total:</strong> {{ reservation.room.price * reservation.nights }} €
+                                                </div>
+
+                                                <form action="{{ url_for('user.cancel_reservation', reservation_id=reservation.id) }}"
+                                                      method="POST" class="d-inline"
+                                                      onsubmit="return confirm('Are you sure you want to cancel this reservation?')">
+                                                    <button type="submit" class="btn btn-danger btn-sm">
+                                                        <i class="fas fa-times-circle me-1"></i>Cancel Reservation
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-calendar-times fa-3x mb-3 text-muted"></i>
+                                <p class="text-muted">No upcoming reservations</p>
+                                <a href="{{ url_for('user.browse_rooms') }}" class="btn btn-primary">
+                                    <i class="fas fa-search me-2"></i>Browse Rooms
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Past Reservations -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history me-2 text-muted"></i>Past Stays
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if past %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Room</th>
+                                            <th>Check-in</th>
+                                            <th>Check-out</th>
+                                            <th>Nights</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for reservation in past %}
+                                            <tr>
+                                                <td><strong>#{{ reservation.room.number }}</strong></td>
+                                                <td>{{ reservation.start_date }}</td>
+                                                <td>{{ reservation.end_date() }}</td>
+                                                <td>{{ reservation.nights }}</td>
+                                                <td>{{ reservation.room.price * reservation.nights }} €</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-center text-muted my-4">No past reservations</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

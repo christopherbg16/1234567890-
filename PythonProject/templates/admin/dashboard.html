@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 px-0">
+            <div class="card rounded-0 border-0" style="min-height: calc(100vh - 76px);">
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <a href="{{ url_for('admin.dashboard') }}" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="{{ url_for('admin.accounts') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-users me-2"></i>Accounts
+                        </a>
+                        <a href="{{ url_for('admin.rooms') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-door-open me-2"></i>Rooms
+                        </a>
+                        <a href="{{ url_for('admin.reservations') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-calendar-alt me-2"></i>Reservations
+                        </a>
+                    </div>
+
+                    <!-- Admin Info -->
+                    <div class="p-3 mt-4">
+                        <div class="text-center">
+                            <div class="display-4 mb-2">👑</div>
+                            <h5 class="mb-1">{{ current_user.username }}</h5>
+                            <p class="text-muted mb-0">Administrator</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <div class="p-4">
+                <h2 class="mb-4">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </h2>
+
+                <!-- Stats Cards -->
+                <div class="row">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-value">{{ total_users }}</div>
+                            <div class="stat-label">Total Users</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-door-open"></i>
+                            </div>
+                            <div class="stat-value">{{ total_rooms }}</div>
+                            <div class="stat-label">Total Rooms</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-value">{{ total_reservations }}</div>
+                            <div class="stat-label">Active Reservations</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-euro-sign"></i>
+                            </div>
+                            <div class="stat-value">{{ revenue }} €</div>
+                            <div class="stat-label">Estimated Revenue</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="card mt-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history me-2"></i>Recent Activity
+                        </h5>
+                        <form action="{{ url_for('admin.clear_activities') }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Are you sure you want to clear all activities?')">
+                                <i class="fas fa-trash me-1"></i>Clear All
+                            </button>
+                        </form>
+                    </div>
+                    <div class="card-body">
+                        {% if activities %}
+                            <div class="list-group list-group-flush">
+                                {% for activity in activities %}
+                                    <div class="list-group-item bg-transparent text-light">
+                                        <small class="text-muted">{{ activity.activity }}</small>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-center text-muted my-4">
+                                <i class="fas fa-info-circle me-2"></i>No recent activities
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
